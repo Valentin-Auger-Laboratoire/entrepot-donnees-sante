@@ -15,7 +15,8 @@ Un groupement de trois hôpitaux fictifs veut analyser ses séjours. Chaque site
 | **Véracité** | 3 | Erreurs injectées à l'envoi (doublons, libellés mal écrits, mmol/L dans la colonne mg/dL, valeurs impossibles, dates inversées, sexe manquant), règles de qualité, taux de détection, score par site et effet sur les indicateurs avant et après nettoyage. |
 | **Valeur** | 4 | Entrepôt en étoile (fait_sejour + dimensions temps, service, diagnostic, patient + table pont), pseudonymisation de l'identifiant, cube OLAP avec agrégation et détail (roll-up / drill-down) et découpage (slice / dice), et la requête SQL `GROUP BY ROLLUP` équivalente. |
 | **Volume** | 5 | Un patient vu comme un **document NoSQL** ou comme des lignes dans 5 tables SQL ; **MapReduce** réparti sur 1 à 12 nœuds (map, combiner, shuffle par hachage, reduce), avec le nombre de paires échangées. |
-| Fouille | 6 | **k-means++** sur les profils patients (coude de l'inertie, silhouette, projection sur l'**ACP**) et **règles d'association** (Apriori : support, confiance, lift). |
+| Cours | 6 | **Lac, Parquet, Spark** : structuré / semi-structuré / non structuré, métadonnées, zones du lac (brut, calculé, métier), ETL ou ELT, traitement par lots ou temps réel, **CSV contre stockage en colonnes** façon Parquet (dictionnaire, groupes de lignes avec min/max, partitions), **scale up / scale out** (partitions, loi d'Amdahl, déséquilibre, panne d'un nœud), **évaluation paresseuse** façon Spark (plan naïf / optimisé) et **transactions ACID** avec time travel. |
+| Fouille | 7 | **k-means++** sur les profils patients (coude de l'inertie, silhouette, projection sur l'**ACP**) et **règles d'association** (Apriori : support, confiance, lift). |
 
 ### Exemples de résultats (données par défaut)
 
@@ -30,7 +31,8 @@ Un groupement de trois hôpitaux fictifs veut analyser ses séjours. Chaque site
 | `entrepot.js` | Moteur, sans dépendance : générateur de données fictives, écriture et lecture des trois formats, règles de qualité, entrepôt, cube OLAP, NoSQL, MapReduce, k-means, silhouette, ACP, Apriori, flux temps réel |
 | `app.js`, `index.html` | Interface (7 onglets, français et anglais) |
 | `commun.js`, `commun.css` | Graphiques et thème partagés avec les autres outils du portfolio |
-| `tests/test.js` | 87 vérifications : `node tests/test.js` |
+| `stockage.js` | Onglet 6 : formats en colonnes, partitions, ordonnancement des tâches, mini DataFrame paresseux, table transactionnelle |
+| `tests/test.js` | 117 vérifications : `node tests/test.js` |
 
 ## Ce qui est vérifié (`tests/test.js`)
 
@@ -43,6 +45,7 @@ Un groupement de trois hôpitaux fictifs veut analyser ses séjours. Chaque site
 - MapReduce donne le comptage direct, avec ou sans combiner, quel que soit le nombre de nœuds.
 - Apriori : supports et confiances identiques au comptage exhaustif, toutes les paires fréquentes trouvées.
 - k-means retrouve des groupes nets, et l'ACP capte > 99 % de la variance sur des données alignées.
+- Colonnes et partitions : même résultat que le CSV en lisant 0,2 % des octets ; plan Spark optimisé = plan naïf ; transaction interrompue sans effet, règle métier violée refusée, version ancienne lisible (time travel).
 - Flux : toutes les désaturations sont alertées en moins de 15 s quand la capacité suffit, et la file grossit quand elle ne suffit pas.
 
 ## Limites
@@ -71,4 +74,4 @@ Three fictitious hospitals send their stays in HL7 v2.5, FHIR R4 (JSON) and CSV 
 - **Value**: pseudonymised star schema, OLAP cube (roll-up, drill-down, slice, dice) with the equivalent SQL query.
 - **Volume**: a NoSQL document versus SQL rows, and a distributed MapReduce with combiner (204 pairs shuffled instead of 4,476).
 
-Then k-means++, silhouette, PCA and Apriori association rules. Dependency-free JavaScript, 87 tests (`node tests/test.js`). Fictitious data only; educational tool, not a certified health data warehouse.
+A tab also covers the course notions: data lake zones, ETL vs ELT, CSV vs Parquet-like columnar storage with partitions, scale up vs out, Spark-like lazy evaluation and ACID transactions with time travel. Then k-means++, silhouette, PCA and Apriori association rules. Dependency-free JavaScript, 117 tests (`node tests/test.js`). Fictitious data only; educational tool, not a certified health data warehouse.
